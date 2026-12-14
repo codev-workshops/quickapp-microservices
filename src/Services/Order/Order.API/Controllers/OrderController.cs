@@ -115,25 +115,28 @@ public class OrderController : ControllerBase
         var now = DateTime.UtcNow;
         var items = request.Items.Select(item =>
         {
-            var lineTotal = Math.Max(0m, (item.UnitPrice * item.Quantity) - item.Discount);
+            var unitPrice = Math.Round(item.UnitPrice, 2, MidpointRounding.AwayFromZero);
+            var itemDiscount = Math.Round(item.Discount, 2, MidpointRounding.AwayFromZero);
+            var lineTotal = Math.Round(Math.Max(0m, (unitPrice * item.Quantity) - itemDiscount), 2, MidpointRounding.AwayFromZero);
             return new OrderItemEntity
             {
                 ProductId = item.ProductId,
                 ProductName = item.ProductName.Trim(),
-                UnitPrice = item.UnitPrice,
+                UnitPrice = unitPrice,
                 Quantity = item.Quantity,
-                Discount = item.Discount,
+                Discount = itemDiscount,
                 LineTotal = lineTotal
             };
         }).ToList();
 
-        var totalAmount = Math.Max(0m, items.Sum(i => i.LineTotal) - request.Discount);
+        var orderDiscount = Math.Round(request.Discount, 2, MidpointRounding.AwayFromZero);
+        var totalAmount = Math.Round(Math.Max(0m, items.Sum(i => i.LineTotal) - orderDiscount), 2, MidpointRounding.AwayFromZero);
 
         var entity = new OrderEntity
         {
             CustomerId = request.CustomerId,
             Status = OrderStatus.Pending.ToString(),
-            Discount = request.Discount,
+            Discount = orderDiscount,
             TotalAmount = totalAmount,
             Comments = request.Comments,
             CreatedAt = now,
