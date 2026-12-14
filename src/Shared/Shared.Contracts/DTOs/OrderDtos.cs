@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Shared.Contracts.DTOs;
 
 public record CreateOrderItemRequest(
@@ -38,7 +40,7 @@ public record OrderResponse(
 );
 
 public record UpdateOrderStatusRequest(
-    OrderStatus Status,
+    [property: JsonRequired] OrderStatus Status,
     string? Reason = null
 );
 
